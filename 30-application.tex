@@ -80,6 +80,14 @@ we obtain a bridge state from which to run $K$:
     Ψ.&implement-∙ (Φ.&abstractState b')
 \end{agda}
 
+So far, we assumed that $\Psi$ can represent the state $a''$ as is.
+With skew implementations (see section \ref{s:Skew Implementations}),
+we may first have to advance the abstract computation
+until it reaches a realization point of $\Psi$.
+That $\Psi$ can resume after its own observations is then not enough,
+since it is $\Phi$ that made the observation.
+What we need is for $\Psi$ to \emph{take over} wherever $\Phi$ may leave us.
+
 
 \subsection{Comparison with ad hoc Migration}
 

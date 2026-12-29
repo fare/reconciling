@@ -713,6 +713,12 @@ The computational contents are as follows:
     &concreteTransition : &Bridge.Transition → &Concrete.Transition
 \end{agda}
 
+In this chapter, we only consider straight implementations:
+every bridge state is a safe point, where we can both observe and realize.
+For skew implementations (see section \ref{s:Skew Implementations}),
+the protocol would have to distinguish observation points from realization points,
+and to return the slack spent to reach either.
+
 Interpretability (see subsection \ref{ss:Interpretability}) then tells us
 what the concrete transition between two safe points means.
 For split interpretability, we are given a bridge transition,

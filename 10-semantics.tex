@@ -1474,6 +1474,36 @@ is another instance.
 Those works establish such conversions for specific pairs of implementations,
 whereas convertibility states the property for any implementation.
 
+\subsubsection{Mutual Implementation}
+\label{sss:Mutual Implementation}
+
+Suppose that two threads each print one letter, and that the machine may print AB or BA.
+An emulator that always runs the first thread first will only ever print AB.
+It is correct: every run that it shows is a run that the machine allows.
+But if a bug only shows up with BA, this emulator will never help us find it.
+
+Interpretability doesn't rule out such an emulator, and usually we don't want it to:
+an implementation may pick one schedule among many,
+or make its own choice where the specification leaves one open.
+But sometimes we want \emph{all} the behaviors, and not just correct ones.
+We then ask that each computation implement the other through the same bridge:
+\bydef{Mutual Implementation} is the conjunction of Weak Interpretability
+and of its mirror image, Local Totality,
+where the two projections of a transition of the bridge must have the same observable effects.
+Between any two safe points, for every run of either computation,
+the other then has a run with the same effects~\cite{Rideau2026Towers}.
+Which effects are observable is ours to decide:
+if we only count letters, we cannot tell AB from BA, and the emulator passes.
+
+We can then substitute either computation for the other, in either direction.
+For instance, we may reason about whichever version of a program is simpler,
+and run whichever is faster.
+The two needn't proceed in lockstep:
+two steps may well implement three, and three implement two.
+But we only compare finite runs from one safe point to another.
+Whether we can always reach a safe point is still a matter of Observability,
+and whether the program ever gets anywhere is still a matter of Liveness.
+
 \subsubsection{Realizability}
 \label{sss:Realizability}
 
@@ -3152,6 +3182,33 @@ The properties of the previous sections now become:
   The caller must still remember the realization point.
 \end{itemize}
 
+\paragraph{Getting started.}
+Realizability tells us how to resume after an observation.
+But how do we get started in the first place?
+We may want any of three guarantees:
+\begin{itemize}
+\item
+  To \emph{load} a program, we need to reach a realization point from its initial state.
+\item
+  To \emph{resume} a program, we need to reach one
+  after any abstract run from an observation point.
+\item
+  To \emph{take over} a program, as when a JIT compiler replaces an interpreter,
+  we need to reach one after any abstract run from its initial state.
+\end{itemize}
+In each case, we may allow some slack.
+If we can take over, then we can load: it suffices to take over before anything has run.
+Otherwise, beware~\cite{Rideau2026Towers}.
+Consider a program that sets a flag, never to be cleared.
+Suppose that we can only enter or inspect the machine when the flag is set.
+Then we can always resume at once after an observation,
+yet we cannot load the program without first running it until it sets the flag.
+Suppose instead that we can only enter the machine when the flag is clear.
+Then we can load the program at once,
+yet when the interpreter has set the flag, no amount of slack will let the machine take over.
+With a straight implementation, Totality settles all three questions:
+we can enter the machine from any abstract state, without any slack.
+
 \paragraph{Stacking through a common future.}
 Suppose that $\Phi$ implements $A$ with $M$ and $\Psi$ implements $M$ with $C$.
 The two layers may disagree about the current state of $M$.
@@ -3203,6 +3260,9 @@ provided the lower implementation is observable and realizable.
 Halted Soundness and Halted Preservation compose without any further hypothesis.
 Stacking is also associative: however we group the layers,
 the same requests get the same answers~\cite{Rideau2026Towers}.
+And if we allow no slack at the new boundary, adding an identity layer, above or below,
+changes neither the crossing points nor the runs between them.
+With slack, it may add new crossing points, as we will see below.
 
 \paragraph{Running in parallel.}
 Suppose that several independent tasks are each implemented in two layers.
